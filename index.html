@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>大模型 ToB 销售 × AI Coding — 提升销售能力实战指南</title>
+
+<!-- Fonts: Cormorant (elegant serif display) + IBM Plex Sans (clean body) -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ===================================================
+   CSS CUSTOM PROPERTIES — Dark Botanical Theme
+   Change these variables to restyle the whole deck
+   =================================================== */
+:root {
+  /* Dark Botanical color palette */
+  --bg-primary:      #0f0f0f;
+  --bg-secondary:    #161616;
+  --text-primary:    #e8e4df;
+  --text-secondary:  #9a9590;
+  --accent-warm:     #d4a574;
+  --accent-pink:     #e8b4b8;
+  --accent-gold:     #c9b896;
+  --accent-sage:     #8a9e8d;
+
+  /* Typography */
+  --font-display: 'Cormorant', Georgia, serif;
+  --font-body:    'IBM Plex Sans', sans-serif;
+  --font-mono:    'IBM Plex Mono', monospace;
+
+  /* Sizes — all use clamp() for responsive scaling */
+  --title-size:    clamp(2.2rem, 5.5vw, 6.5rem);
+  --h2-size:       clamp(1.6rem, 3.5vw, 4rem);
+  --h3-size:       clamp(1.1rem, 2.2vw, 1.8rem);
+  --body-size:     clamp(0.8rem, 1.4vw, 1.05rem);
+  --small-size:    clamp(0.65rem, 1vw, 0.8rem);
+  --label-size:    clamp(0.55rem, 0.9vw, 0.72rem);
+
+  /* Spacing */
+  --slide-padding: clamp(2rem, 5vw, 5rem);
+  --content-gap:   clamp(1rem, 2vw, 2rem);
+
+  /* Animation easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===================================================
+   VIEWPORT-BASE: MANDATORY — Paste from viewport-base.css
+   =================================================== */
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-y: scroll;
+}
+
+.slide {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.slide-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-height: 100%;
+  overflow: hidden;
+  padding: var(--slide-padding);
+}
+
+img, .image-container {
+  max-width: 100%;
+  max-height: min(50vh, 400px);
+  object-fit: contain;
+}
+
+@media (max-height: 700px) {
+  :root {
+    --slide-padding: clamp(1rem, 3vw, 2.5rem);
+    --content-gap:   clamp(0.5rem, 1.5vw, 1rem);
+    --title-size:    clamp(1.8rem, 4.5vw, 4rem);
+    --h2-size:       clamp(1.3rem, 3vw, 2.5rem);
+  }
+}
+
+@media (max-height: 600px) {
+  :root {
+    --slide-padding: clamp(0.75rem, 2.5vw, 1.5rem);
+    --title-size:    clamp(1.5rem, 4vw, 2.8rem);
+    --body-size:     clamp(0.7rem, 1.2vw, 0.9rem);
+  }
+  .nav-dots, .keyboard-hint { display: none; }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --slide-padding: clamp(0.5rem, 2vw, 1rem);
+    --title-size:    clamp(1.2rem, 3.5vw, 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.2s !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ===================================================
+   PROGRESS BAR — Top edge indicator
+   =================================================== */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-warm), var(--accent-pink));
+  width: 0%;
+  z-index: 1000;
+  transition: width 0.3s ease;
+}
+
+/* ===================================================
+   NAV DOTS — Right side navigation
+   =================================================== */
+.nav-dots {
+  position: fixed;
+  right: clamp(1rem, 2.5vw, 2rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  z-index: 100;
+}
+
+.nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(232, 228, 223, 0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  padding: 0;
+}
+
+.nav-dot.active {
+  background: var(--accent-warm);
+  height: 18px;
+  border-radius: 3px;
+}
+
+/* ===================================================
+   ABSTRACT BLOB BACKGROUNDS
+   Reusable across slides
+   =================================================== */
+.blobs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(clamp(50px, 10vw, 130px));
+  opacity: 0.12;
+}
+
+.blob-warm {
+  background: var(--accent-warm);
+  animation: blobFloat 12s ease-in-out infinite alternate;
+}
+
+.blob-pink {
+  background: var(--accent-pink);
+  animation: blobFloat 9s ease-in-out infinite alternate-reverse;
+}
+
+.blob-gold {
+  background: var(--accent-gold);
+  animation: blobFloat 15s ease-in-out infinite alternate;
+}
+
+@keyframes blobFloat {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(30px, 25px) scale(1.08); }
+}
+
+/* Thin accent line — left side decoration */
+.accent-line {
+  position: absolute;
+  left: clamp(1.5rem, 4vw, 4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: clamp(60px, 15vh, 140px);
+  background: linear-gradient(to bottom,
+    transparent,
+    var(--accent-warm) 40%,
+    var(--accent-warm) 60%,
+    transparent);
+  opacity: 0.4;
+  z-index: 1;
+}
+
+/* ===================================================
+   REVEAL ANIMATIONS (triggered by Intersection Observer)
+   =================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease-out-expo),
+              transform 0.9s var(--ease-out-expo);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 0.8s var(--ease-out-expo),
+              transform 0.8s var(--ease-out-expo);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.8s var(--ease-out-expo),
+              transform 0.8s var(--ease-out-expo);
+}
+
+.visible .reveal,
+.visible .reveal-left,
+.visible .reveal-scale { opacity: 1; transform: none; }
+
+/* Staggered delays for child elements */
+.visible .reveal:nth-child(1), .visible .reveal-left:nth-child(1), .visible .reveal-scale:nth-child(1) { transition-delay: 0.05s; }
+.visible .reveal:nth-child(2), .visible .reveal-left:nth-child(2), .visible .reveal-scale:nth-child(2) { transition-delay: 0.15s; }
+.visible .reveal:nth-child(3), .visible .reveal-left:nth-child(3), .visible .reveal-scale:nth-child(3) { transition-delay: 0.25s; }
+.visible .reveal:nth-child(4), .visible .reveal-left:nth-child(4), .visible .reveal-scale:nth-child(4) { transition-delay: 0.35s; }
+.visible .reveal:nth-child(5), .visible .reveal-left:nth-child(5), .visible .reveal-scale:nth-child(5) { transition-delay: 0.45s; }
+.visible .reveal:nth-child(6), .visible .reveal-left:nth-child(6), .visible .reveal-scale:nth-child(6) { transition-delay: 0.55s; }
+
+/* ===================================================
+   SHARED COMPONENTS
+   =================================================== */
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--label-size);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent-warm);
+  margin-bottom: clamp(0.75rem, 1.8vh, 1.5rem);
+}
+
+.slide-number {
+  font-family: var(--font-mono);
+  font-size: var(--small-size);
+  color: rgba(232,228,223,0.2);
+  letter-spacing: 0.15em;
+}
+
+.divider {
+  width: clamp(32px, 5vw, 60px);
+  height: 1px;
+  background: var(--accent-gold);
+  opacity: 0.5;
+  margin: clamp(0.8rem, 1.8vh, 1.5rem) 0;
+}
+
+/* ===================================================
+   SLIDE 01 — TITLE
+   =================================================== */
+#slide-1 {
+  background: var(--bg-primary);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#slide-1 .blobs .blob-warm  { width: 45vw; height: 45vw; top: -15%; left: -10%; }
+#slide-1 .blobs .blob-pink  { width: 35vw; height: 35vw; bottom: -10%; right: -5%; }
+#slide-1 .blobs .blob-gold  { width: 20vw; height: 20vw; top: 40%; left: 65%; }
+
+.title-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(75ch, 90vw);
+}
+
+.main-title {
+  font-family: var(--font-display);
+  font-size: var(--title-size);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.08;
+  margin-bottom: clamp(0.5rem, 1.5vh, 1.2rem);
+}
+
+.main-title em {
+  font-style: italic;
+  color: var(--accent-warm);
+}
+
+.title-sub {
+  font-size: var(--body-size);
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 46ch;
+  margin-top: clamp(0.8rem, 1.8vh, 1.5rem);
+}
+
+.title-footer {
+  position: absolute;
+  bottom: clamp(1.5rem, 4vh, 3rem);
+  left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  z-index: 2;
+}
+
+.meta-tag {
+  font-family: var(--font-body);
+  font-size: var(--label-size);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.meta-tag::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent-warm);
+  opacity: 0.6;
+}
+
+/* ===================================================
+   SLIDE 02 — PAIN POINT (Two columns)
+   =================================================== */
+#slide-2 {
+  background: var(--bg-primary);
+}
+
+#slide-2 .blobs .blob-pink  { width: 40vw; height: 40vw; top: -20%; right: -10%; opacity: 0.09; }
+#slide-2 .blobs .blob-warm  { width: 25vw; height: 25vw; bottom: -5%; left: 5%; opacity: 0.08; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 6rem);
+  align-items: center;
+  width: 100%;
+}
+
+.col-left {}
+.col-right {}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--h2-size);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.12;
+  margin-bottom: clamp(1rem, 2.5vh, 2rem);
+}
+
+.section-title em { font-style: italic; color: var(--accent-warm); }
+
+.body-text {
+  font-size: var(--body-size);
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.pain-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.8rem, 1.8vh, 1.4rem);
+  margin-top: clamp(0.5rem, 1.2vh, 1rem);
+}
+
+.pain-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: clamp(0.8rem, 1.5vh, 1.2rem) clamp(1rem, 2vw, 1.5rem);
+  background: rgba(232,228,223,0.03);
+  border-left: 2px solid rgba(212,165,116,0.3);
+  border-radius: 0 6px 6px 0;
+}
+
+.pain-icon {
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  flex-shrink: 0;
+  margin-top: 0.1em;
+}
+
+.pain-text {
+  font-size: var(--body-size);
+  color: var(--text-primary);
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.pain-text span {
+  display: block;
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+  font-weight: 300;
+  margin-top: 0.2em;
+}
+
+/* ===================================================
+   SLIDE 03 — WHAT IS AI CODING (Centered hero)
+   =================================================== */
+#slide-3 {
+  background: var(--bg-primary);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#slide-3 .blobs .blob-warm  { width: 50vw; height: 50vw; bottom: -20%; right: -15%; }
+#slide-3 .blobs .blob-gold  { width: 30vw; height: 30vw; top: -10%; left: -5%; }
+
+.definition-box {
+  position: relative;
+  z-index: 2;
+  max-width: min(70ch, 90vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.definition-quote {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.5vw, 4.5rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-bottom: clamp(1rem, 2.5vh, 2rem);
+}
+
+.definition-quote strong {
+  font-weight: 600;
+  font-style: normal;
+  color: var(--accent-warm);
+}
+
+.definition-body {
+  font-size: var(--body-size);
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  max-width: 52ch;
+}
+
+.three-pills {
+  display: flex;
+  gap: clamp(0.6rem, 1.5vw, 1.2rem);
+  margin-top: clamp(1.2rem, 3vh, 2.5rem);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pill {
+  font-size: var(--small-size);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  padding: 0.45em 1.1em;
+  border-radius: 100px;
+  border: 1px solid rgba(212,165,116,0.35);
+  color: var(--accent-warm);
+  text-transform: uppercase;
+}
+
+/* ===================================================
+   SLIDE 04 — SCENARIO: DEMO (Feature + code block)
+   =================================================== */
+#slide-4 {
+  background: var(--bg-secondary);
+}
+
+#slide-4 .blobs .blob-warm  { width: 30vw; height: 30vw; top: -10%; right: 5%; opacity: 0.1; }
+
+.scenario-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 4vw, 5rem);
+  align-items: start;
+  width: 100%;
+}
+
+.scenario-num {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 10vw, 10rem);
+  font-weight: 300;
+  color: rgba(212,165,116,0.12);
+  line-height: 1;
+  margin-bottom: clamp(-1rem, -2vh, -0.5rem);
+}
+
+.scenario-title {
+  font-family: var(--font-display);
+  font-size: var(--h2-size);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin-bottom: clamp(0.75rem, 1.8vh, 1.4rem);
+}
+
+.scenario-title em { font-style: italic; color: var(--accent-warm); }
+
+.step-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.6rem, 1.4vh, 1rem);
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  font-size: var(--body-size);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: var(--small-size);
+  color: var(--accent-warm);
+  flex-shrink: 0;
+  margin-top: 0.15em;
+  opacity: 0.8;
+}
+
+.code-block {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(212,165,116,0.15);
+  border-radius: 10px;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1.1vw, 0.82rem);
+  color: var(--text-secondary);
+  line-height: 1.65;
+  overflow: hidden;
+}
+
+.code-line { display: block; }
+.code-comment { color: rgba(154,149,144,0.5); }
+.code-keyword { color: var(--accent-warm); }
+.code-string  { color: var(--accent-pink); }
+.code-fn      { color: var(--accent-gold); }
+.code-header  {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.8em;
+  padding-bottom: 0.6em;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.code-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.code-dot-r { background: #ff5f57; }
+.code-dot-y { background: #febc2e; }
+.code-dot-g { background: #28c840; }
+.code-title {
+  font-size: var(--label-size);
+  color: rgba(232,228,223,0.3);
+  margin-left: auto;
+  letter-spacing: 0.1em;
+}
+
+/* ===================================================
+   SLIDE 05 — SCENARIO: REPORT (Stats grid)
+   =================================================== */
+#slide-5 { background: var(--bg-primary); }
+
+#slide-5 .blobs .blob-pink  { width: 40vw; height: 40vw; bottom: -15%; left: -10%; opacity: 0.1; }
+#slide-5 .blobs .blob-gold  { width: 20vw; height: 20vw; top: -5%; right: 10%; opacity: 0.1; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1rem, 2vw, 2rem);
+  margin-top: clamp(1.2rem, 3vh, 2.5rem);
+}
+
+.stat-card {
+  background: rgba(232,228,223,0.025);
+  border: 1px solid rgba(212,165,116,0.12);
+  border-radius: 12px;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  transition: border-color 0.3s ease;
+}
+
+.stat-card:hover {
+  border-color: rgba(212,165,116,0.35);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 4rem);
+  font-weight: 600;
+  color: var(--accent-warm);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: var(--small-size);
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ===================================================
+   SLIDE 06 — SCENARIO: AUTOMATION (Process flow)
+   =================================================== */
+#slide-6 { background: var(--bg-secondary); }
+
+#slide-6 .blobs .blob-warm  { width: 35vw; height: 35vw; top: -15%; right: -10%; opacity: 0.08; }
+
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(0.8rem, 2vw, 1.5rem);
+  margin-top: clamp(1.2rem, 3vh, 2.5rem);
+  position: relative;
+}
+
+/* Connecting line between steps */
+.flow-steps::before {
+  content: '';
+  position: absolute;
+  top: clamp(1.2rem, 3vw, 2rem);
+  left: calc(12.5% + clamp(0.8rem, 2vw, 1.5rem) / 2);
+  right: calc(12.5% + clamp(0.8rem, 2vw, 1.5rem) / 2);
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(212,165,116,0.3) 20%,
+    rgba(212,165,116,0.3) 80%,
+    transparent);
+}
+
+.flow-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(0.5rem, 1.2vh, 1rem);
+  padding: clamp(0.8rem, 2vw, 1.5rem) clamp(0.5rem, 1vw, 1rem);
+  background: rgba(232,228,223,0.025);
+  border: 1px solid rgba(212,165,116,0.1);
+  border-radius: 10px;
+  position: relative;
+}
+
+.flow-icon {
+  font-size: clamp(1.2rem, 2.5vw, 2rem);
+  z-index: 1;
+}
+
+.flow-num {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--accent-warm);
+  background: var(--bg-secondary);
+  padding: 0 0.4rem;
+}
+
+.flow-title {
+  font-family: var(--font-body);
+  font-size: var(--small-size);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.flow-desc {
+  font-size: clamp(0.6rem, 0.95vw, 0.72rem);
+  color: var(--text-secondary);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* ===================================================
+   SLIDE 07 — TOOLKIT (Cards grid)
+   =================================================== */
+#slide-7 { background: var(--bg-primary); }
+
+#slide-7 .blobs .blob-gold  { width: 40vw; height: 40vw; bottom: -10%; right: -10%; opacity: 0.09; }
+#slide-7 .blobs .blob-pink  { width: 25vw; height: 25vw; top: -5%; left: 5%;  opacity: 0.08; }
+
+.toolkit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(0.8rem, 1.8vw, 1.5rem);
+  margin-top: clamp(1rem, 2.5vh, 2rem);
+}
+
+.tool-card {
+  padding: clamp(1rem, 2.5vw, 1.8rem);
+  background: rgba(232,228,223,0.025);
+  border: 1px solid rgba(212,165,116,0.1);
+  border-radius: 10px;
+  display: flex;
+  gap: clamp(0.8rem, 1.5vw, 1.2rem);
+  align-items: flex-start;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.tool-card:hover {
+  border-color: rgba(212,165,116,0.3);
+  background: rgba(212,165,116,0.04);
+}
+
+.tool-emoji {
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  flex-shrink: 0;
+}
+
+.tool-info {}
+
+.tool-name {
+  font-size: var(--body-size);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.2em;
+}
+
+.tool-desc {
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.tool-tag {
+  display: inline-block;
+  margin-top: 0.4em;
+  font-size: clamp(0.55rem, 0.85vw, 0.65rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-warm);
+  padding: 0.2em 0.6em;
+  border: 1px solid rgba(212,165,116,0.25);
+  border-radius: 100px;
+}
+
+/* ===================================================
+   SLIDE 08 — CLOSING (Centered call to action)
+   =================================================== */
+#slide-8 {
+  background: var(--bg-primary);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#slide-8 .blobs .blob-warm  { width: 55vw; height: 55vw; bottom: -20%; left: -15%; }
+#slide-8 .blobs .blob-pink  { width: 35vw; height: 35vw; top: -10%; right: -5%; }
+
+.closing-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(65ch, 90vw);
+}
+
+.closing-title {
+  font-family: var(--font-display);
+  font-size: var(--title-size);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin-bottom: clamp(0.8rem, 2vh, 1.5rem);
+}
+
+.closing-title em {
+  font-style: italic;
+  color: var(--accent-warm);
+}
+
+.closing-body {
+  font-size: var(--body-size);
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  max-width: 46ch;
+}
+
+.cta-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cta-primary {
+  font-size: var(--small-size);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bg-primary);
+  background: var(--accent-warm);
+  border: none;
+  border-radius: 100px;
+  padding: 0.75em 2em;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.cta-primary:hover { opacity: 0.85; }
+
+.cta-secondary {
+  font-size: var(--small-size);
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-warm);
+  border: 1px solid rgba(212,165,116,0.4);
+  border-radius: 100px;
+  padding: 0.72em 2em;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.cta-secondary:hover { border-color: var(--accent-warm); }
+
+/* ===================================================
+   SLIDE HEADER / FOOTER LABELS
+   =================================================== */
+.slide-label {
+  position: absolute;
+  top: clamp(1.5rem, 3.5vh, 2.5rem);
+  left: var(--slide-padding);
+  font-family: var(--font-mono);
+  font-size: var(--label-size);
+  color: rgba(232,228,223,0.18);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+/* ===================================================
+   INLINE EDITING (User opted IN)
+   Uses JS-based hover — do NOT use CSS ~ sibling selector
+   =================================================== */
+.edit-hotzone {
+  position: fixed;
+  top: 0; left: 0;
+  width: 80px; height: 80px;
+  z-index: 10000;
+  cursor: pointer;
+}
+
+.edit-toggle {
+  position: fixed;
+  top: 1rem; left: 1rem;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(212,165,116,0.35);
+  background: rgba(15,15,15,0.9);
+  color: var(--accent-warm);
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  backdrop-filter: blur(8px);
+}
+
+.edit-toggle.show,
+.edit-toggle.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edit-toggle.active {
+  background: var(--accent-warm);
+  color: var(--bg-primary);
+  border-color: var(--accent-warm);
+}
+
+.edit-banner {
+  position: fixed;
+  bottom: 1.5rem; left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15,15,15,0.92);
+  border: 1px solid rgba(212,165,116,0.3);
+  border-radius: 100px;
+  padding: 0.5em 1.4em;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  z-index: 10001;
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.edit-banner.active {
+  opacity: 1;
+}
+
+/* Edit mode: add dashed outline to editable elements */
+body.edit-active [contenteditable] {
+  outline: 1px dashed rgba(212,165,116,0.4);
+  border-radius: 3px;
+  cursor: text;
+  min-width: 1em;
+  min-height: 1em;
+}
+
+/* Keyboard hint */
+.keyboard-hint {
+  position: fixed;
+  bottom: 1.5rem;
+  right: clamp(2rem, 5vw, 5rem);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(232,228,223,0.15);
+  letter-spacing: 0.1em;
+  z-index: 50;
+  display: flex;
+  gap: 0.8rem;
+}
+</style>
+</head>
+<body>
+
+<!-- ========== PROGRESS BAR ========== -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ========== NAV DOTS (generated by JS) ========== -->
+<nav class="nav-dots" id="navDots" aria-label="幻灯片导航"></nav>
+
+<!-- ========== INLINE EDIT UI ========== -->
+<div class="edit-hotzone" id="editHotzone" aria-hidden="true"></div>
+<button class="edit-toggle" id="editToggle" title="编辑模式 (E)">✏️</button>
+<div class="edit-banner" id="editBanner">编辑模式 · 点击文字修改 · Ctrl+S 保存</div>
+
+<!-- ========== KEYBOARD HINT ========== -->
+<div class="keyboard-hint">
+  <span>← → 切换</span>
+  <span>E 编辑</span>
+</div>
+
+<!-- ====================================================
+     SLIDE 01 — TITLE
+     ==================================================== -->
+<section class="slide" id="slide-1" aria-label="封面">
+  <div class="blobs">
+    <div class="blob blob-warm" style="width:45vw;height:45vw;top:-15%;left:-10%;"></div>
+    <div class="blob blob-pink" style="width:35vw;height:35vw;bottom:-10%;right:-5%;"></div>
+    <div class="blob blob-gold" style="width:20vw;height:20vw;top:40%;left:65%;"></div>
+  </div>
+  <div class="accent-line"></div>
+
+  <div class="slide-content" style="align-items:center;justify-content:center;text-align:center;">
+    <div class="title-content">
+      <div class="eyebrow reveal">Sales × AI Coding · 实战方法论</div>
+      <h1 class="main-title reveal">
+        大模型 ToB 销售人员<br>
+        如何通过 <em>AI Coding</em><br>
+        提升销售能力
+      </h1>
+      <div class="divider reveal" style="margin-left:auto;margin-right:auto;"></div>
+      <p class="title-sub reveal">
+        不懂代码≠不能用代码。掌握 AI Coding 工具，让每一次拜访更有准备、每一份提案更有说服力。
+      </p>
+    </div>
+  </div>
+
+  <div class="title-footer">
+    <span class="meta-tag">零代码基础要求</span>
+    <span class="meta-tag">实战场景驱动</span>
+    <span class="meta-tag">立竿见影</span>
+  </div>
+</section>
+
+<!-- ====================================================
+     SLIDE 02 — PAIN POINT
+     ==================================================== -->
+<section class="slide" id="slide-2" aria-label="痛点现状">
+  <div class="blobs">
+    <div class="blob blob-pink" style="width:40vw;height:40vw;top:-20%;right:-10%;"></div>
+    <div class="blob blob-warm" style="width:25vw;height:25vw;bottom:-5%;left:5%;"></div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-label">01 / 08 · 现状痛点</div>
+
+  <div class="slide-content" style="justify-content:center;">
+    <div class="two-col">
+      <div class="col-left">
+        <div class="eyebrow reveal">Why it matters</div>
+        <h2 class="section-title reveal">
+          传统销售人员<br>的<em>真实困境</em>
+        </h2>
+        <p class="body-text reveal">
+          大模型产品的客户通常是技术型决策者。当你无法和 CTO 谈技术细节、无法快速演示产品接入逻辑时，你的竞争对手已经赢得了信任。
+        </p>
+      </div>
+      <div class="col-right">
+        <ul class="pain-list">
+          <li class="pain-item reveal">
+            <span class="pain-icon">🔍</span>
+            <div class="pain-text">
+              无法快速生成客户专属 Demo
+              <span>每次请技术同事帮忙，等待时间长、客户体验差</span>
+            </div>
+          </li>
+          <li class="pain-item reveal">
+            <span class="pain-icon">📊</span>
+            <div class="pain-text">
+              提案报告千篇一律
+              <span>复制粘贴模板，缺乏针对客户行业的数据与洞察</span>
+            </div>
+          </li>
+          <li class="pain-item reveal">
+            <span class="pain-icon">🔄</span>
+            <div class="pain-text">
+              跟进流程全靠手动
+              <span>邮件、记录、提醒、总结——耗掉大量可用于销售的时间</span>
+            </div>
+          </li>
+          <li class="pain-item reveal">
+            <span class="pain-icon">🗣️</span>
+            <div class="pain-text">
+              技术话题接不上话
+              <span>Token、Fine-tuning、RAG……技术客户一开口就不知所措</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SLIDE 03 — WHAT IS AI CODING
+     ==================================================== -->
+<section class="slide" id="slide-3" aria-label="什么是 AI Coding">
+  <div class="blobs">
+    <div class="blob blob-warm" style="width:50vw;height:50vw;bottom:-20%;right:-15%;"></div>
+    <div class="blob blob-gold" style="width:30vw;height:30vw;top:-10%;left:-5%;"></div>
+  </div>
+  <div class="slide-label">02 / 08 · 概念重塑</div>
+
+  <div class="slide-content" style="align-items:center;text-align:center;justify-content:center;">
+    <div class="definition-box">
+      <div class="eyebrow reveal">Re-define AI Coding</div>
+      <p class="definition-quote reveal">
+        AI Coding 对销售人员而言，<br>
+        不是<strong>写代码</strong>——<br>
+        而是<strong>指挥 AI 为你工作</strong>
+      </p>
+      <div class="divider reveal" style="margin:0 auto;"></div>
+      <p class="definition-body reveal">
+        你是需求方，AI 是执行方。你只需要用自然语言描述你想要什么——一个演示页面、一份客户分析报告、一封跟进邮件——AI 在 30 秒内交付结果。
+      </p>
+      <div class="three-pills reveal">
+        <span class="pill">自然语言即指令</span>
+        <span class="pill">30 秒生成结果</span>
+        <span class="pill">无需任何代码基础</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SLIDE 04 — SCENARIO: DEMO
+     ==================================================== -->
+<section class="slide" id="slide-4" aria-label="场景一：快速搭建 Demo">
+  <div class="blobs">
+    <div class="blob blob-warm" style="width:30vw;height:30vw;top:-10%;right:5%;"></div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-label">03 / 08 · 场景一</div>
+
+  <div class="slide-content" style="justify-content:center;">
+    <div class="scenario-layout">
+      <div class="col-left">
+        <div class="scenario-num reveal">01</div>
+        <h2 class="scenario-title reveal">
+          30 分钟<br>搭建<em>客户专属 Demo</em>
+        </h2>
+        <ol class="step-list">
+          <li class="step-item reveal">
+            <span class="step-num">①</span>
+            <span>打开 Cursor，描述客户需求："帮我做一个针对 XX 银行风控场景的大模型接入演示页面"</span>
+          </li>
+          <li class="step-item reveal">
+            <span class="step-num">②</span>
+            <span>AI 自动生成带输入框、实时响应的 Web Demo，可直接在客户面前打开演示</span>
+          </li>
+          <li class="step-item reveal">
+            <span class="step-num">③</span>
+            <span>加入客户 Logo、行业数据、定制化场景描述——10 分钟内完成个性化</span>
+          </li>
+          <li class="step-item reveal">
+            <span class="step-num">④</span>
+            <span>部署到公网链接，会后直接发给客户继续体验</span>
+          </li>
+        </ol>
+      </div>
+      <div class="col-right reveal-scale">
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dot code-dot-r"></div>
+            <div class="code-dot code-dot-y"></div>
+            <div class="code-dot code-dot-g"></div>
+            <span class="code-title">Cursor Chat</span>
+          </div>
+          <code>
+<span class="code-line"><span class="code-comment">// 你对 Cursor 说的话：</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-string">"帮我创建一个演示页面，模拟</span></span>
+<span class="code-line"><span class="code-string"> 大模型在银行客服场景的应用。</span></span>
+<span class="code-line"><span class="code-string"> 要有聊天界面、实时打字效果、</span></span>
+<span class="code-line"><span class="code-string"> 以及三个预设的典型问题。</span></span>
+<span class="code-line"><span class="code-string"> 配色用深蓝 + 金色，</span></span>
+<span class="code-line"><span class="code-string"> 左上角放客户 Logo 占位。"</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">// Cursor 30 秒内交付：</span></span>
+<span class="code-line"><span class="code-fn">✓</span> <span class="code-keyword">index.html</span> (完整可运行)</span>
+<span class="code-line"><span class="code-fn">✓</span> 聊天 UI + 流式输出动效</span>
+<span class="code-line"><span class="code-fn">✓</span> 客户专属场景预设问题</span>
+          </code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SLIDE 05 — SCENARIO: PERSONALIZED REPORT
+     ==================================================== -->
+<section class="slide" id="slide-5" aria-label="场景二：个性化报告">
+  <div class="blobs">
+    <div class="blob blob-pink" style="width:40vw;height:40vw;bottom:-15%;left:-10%;"></div>
+    <div class="blob blob-gold" style="width:20vw;height:20vw;top:-5%;right:10%;"></div>
+  </div>
+  <div class="slide-label">04 / 08 · 场景二</div>
+
+  <div class="slide-content" style="justify-content:center;">
+    <div class="eyebrow reveal">Scenario 02</div>
+    <h2 class="section-title reveal" style="max-width:28ch;">
+      用 AI 生成<em>客户行业专属</em>销售报告
+    </h2>
+    <p class="body-text reveal" style="max-width:54ch;">
+      将客户官网、年报、公告丢给 AI，几分钟内生成一份针对该客户业务的大模型价值分析报告——让每一次拜访都显得"有备而来"。
+    </p>
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="stat-value">5 min</div>
+        <div class="stat-label">从获取客户资料到生成定制化分析报告</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-value">3×</div>
+        <div class="stat-label">个性化提案的客户正向反馈率提升</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">无需技术背景，销售人员独立完成全流程</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SLIDE 06 — SCENARIO: AUTOMATION
+     ==================================================== -->
+<section class="slide" id="slide-6" aria-label="场景三：自动化跟进">
+  <div class="blobs">
+    <div class="blob blob-warm" style="width:35vw;height:35vw;top:-15%;right:-10%;"></div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-label">05 / 08 · 场景三</div>
+
+  <div class="slide-content" style="justify-content:center;">
+    <div class="eyebrow reveal">Scenario 03</div>
+    <h2 class="section-title reveal" style="max-width:28ch;">
+      <em>自动化</em>客户跟进全流程
+    </h2>
+    <p class="body-text reveal" style="max-width:54ch;margin-bottom:0;">
+      让 AI 接管重复性工作，你的精力只用于真正需要人的环节：建立信任、理解需求、谈判促成。
+    </p>
+    <div class="flow-steps">
+      <div class="flow-step reveal">
+        <span class="flow-num">01</span>
+        <div class="flow-icon">🗒️</div>
+        <div class="flow-title">会议记录提炼</div>
+        <div class="flow-desc">上传录音或笔记，AI 自动生成结构化纪要与行动项</div>
+      </div>
+      <div class="flow-step reveal">
+        <span class="flow-num">02</span>
+        <div class="flow-icon">✉️</div>
+        <div class="flow-title">跟进邮件生成</div>
+        <div class="flow-desc">基于纪要一键生成专业跟进邮件，语气与内容因客户而异</div>
+      </div>
+      <div class="flow-step reveal">
+        <span class="flow-num">03</span>
+        <div class="flow-icon">📋</div>
+        <div class="flow-title">提案文档更新</div>
+        <div class="flow-desc">根据客户反馈自动调整提案内容，保持版本最新</div>
+      </div>
+      <div class="flow-step reveal">
+        <span class="flow-num">04</span>
+        <div class="flow-icon">📈</div>
+        <div class="flow-title">销售进度追踪</div>
+        <div class="flow-desc">生成可视化销售漏斗仪表板，实时掌握每个客户状态</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SLIDE 07 — TOOLKIT
+     ==================================================== -->
+<section class="slide" id="slide-7" aria-label="实战工具箱">
+  <div class="blobs">
+    <div class="blob blob-gold" style="width:40vw;height:40vw;bottom:-10%;right:-10%;"></div>
+    <div class="blob blob-pink" style="width:25vw;height:25vw;top:-5%;left:5%;"></div>
+  </div>
+  <div class="slide-label">06 / 08 · 工具箱</div>
+
+  <div class="slide-content" style="justify-content:center;">
+    <div class="eyebrow reveal">Your Toolkit</div>
+    <h2 class="section-title reveal" style="max-width:28ch;">
+      销售人员的 <em>AI Coding 工具箱</em>
+    </h2>
+    <div class="toolkit-grid">
+      <div class="tool-card reveal">
+        <div class="tool-emoji">⚡</div>
+        <div class="tool-info">
+          <div class="tool-name">Cursor</div>
+          <div class="tool-desc">用自然语言描述需求，秒级生成 Demo 页面、数据看板、邮件模板</div>
+          <span class="tool-tag">Demo 生成</span>
+        </div>
+      </div>
+      <div class="tool-card reveal">
+        <div class="tool-emoji">🤖</div>
+        <div class="tool-info">
+          <div class="tool-name">Claude / GPT</div>
+          <div class="tool-desc">快速分析客户文档、生成行业洞察报告、撰写个性化提案文字</div>
+          <span class="tool-tag">内容生成</span>
+        </div>
+      </div>
+      <div class="tool-card reveal">
+        <div class="tool-emoji">🔗</div>
+        <div class="tool-info">
+          <div class="tool-name">Make / Zapier</div>
+          <div class="tool-desc">用 AI 辅助搭建无代码自动化流程，CRM 更新、邮件触发、报表汇总</div>
+          <span class="tool-tag">流程自动化</span>
+        </div>
+      </div>
+      <div class="tool-card reveal">
+        <div class="tool-emoji">📊</div>
+        <div class="tool-info">
+          <div class="tool-name">Notion AI</div>
+          <div class="tool-desc">用 AI 整理客户档案、生成会议纪要、追踪销售 Pipeline</div>
+          <span class="tool-tag">知识管理</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SLIDE 08 — CLOSING
+     ==================================================== -->
+<section class="slide" id="slide-8" aria-label="结语">
+  <div class="blobs">
+    <div class="blob blob-warm" style="width:55vw;height:55vw;bottom:-20%;left:-15%;"></div>
+    <div class="blob blob-pink" style="width:35vw;height:35vw;top:-10%;right:-5%;"></div>
+  </div>
+  <div class="accent-line"></div>
+
+  <div class="slide-content" style="align-items:center;text-align:center;justify-content:center;">
+    <div class="closing-content">
+      <div class="eyebrow reveal">Start Today</div>
+      <h2 class="closing-title reveal">
+        你的竞争优势<br>
+        从<em>第一个 Prompt</em> 开始
+      </h2>
+      <div class="divider reveal" style="margin:0 auto;"></div>
+      <p class="closing-body reveal">
+        AI Coding 不会取代优秀的销售人员，<br>
+        但掌握 AI Coding 的销售人员<br>
+        <strong style="color:var(--text-primary);font-weight:500;">会取代那些不掌握的人。</strong>
+      </p>
+      <div class="cta-row reveal">
+        <button class="cta-primary" onclick="window.scrollTo({top:0,behavior:'smooth'})">重新播放</button>
+        <button class="cta-secondary" onclick="document.getElementById('editToggle').click()">编辑内容</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     JAVASCRIPT — SlidePresentation Controller
+     ==================================================== -->
+<script>
+/* ===================================================
+   SLIDE PRESENTATION CONTROLLER
+   Handles: keyboard nav, touch, scroll, progress bar,
+   nav dots, IntersectionObserver, inline editing
+   =================================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides      = Array.from(document.querySelectorAll('.slide'));
+    this.progressBar = document.getElementById('progressBar');
+    this.navDotsEl   = document.getElementById('navDots');
+    this.currentIdx  = 0;
+    this.isScrolling = false;
+
+    this.buildNavDots();
+    this.setupIntersectionObserver();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupScrollProgress();
+    this.setupWheelNav();
+  }
+
+  /* Build right-side nav dots */
+  buildNavDots() {
+    this.navDotsEl.innerHTML = '';
+    this.slides.forEach((_, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'nav-dot' + (i === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', `跳转到第 ${i+1} 页`);
+      btn.addEventListener('click', () => this.goTo(i));
+      this.navDotsEl.appendChild(btn);
+    });
+    this.dots = Array.from(this.navDotsEl.querySelectorAll('.nav-dot'));
+  }
+
+  /* Intersection Observer: add .visible when slide enters viewport */
+  setupIntersectionObserver() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          const idx = this.slides.indexOf(entry.target);
+          this.updateDots(idx);
+          this.updateProgress(idx);
+          this.currentIdx = idx;
+        }
+      });
+    }, { threshold: 0.5 });
+
+    this.slides.forEach(slide => observer.observe(slide));
+  }
+
+  /* Keyboard navigation: arrows, space, page up/down, home/end */
+  setupKeyboardNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.target.getAttribute('contenteditable')) return;
+      switch (e.key) {
+        case 'ArrowDown': case 'ArrowRight': case ' ':
+          e.preventDefault(); this.goTo(this.currentIdx + 1); break;
+        case 'ArrowUp': case 'ArrowLeft':
+          e.preventDefault(); this.goTo(this.currentIdx - 1); break;
+        case 'PageDown': e.preventDefault(); this.goTo(this.currentIdx + 1); break;
+        case 'PageUp':  e.preventDefault(); this.goTo(this.currentIdx - 1); break;
+        case 'Home': e.preventDefault(); this.goTo(0); break;
+        case 'End':  e.preventDefault(); this.goTo(this.slides.length - 1); break;
+      }
+    });
+  }
+
+  /* Touch/swipe navigation */
+  setupTouchNav() {
+    let startY = 0;
+    document.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dy = startY - e.changedTouches[0].clientY;
+      if (Math.abs(dy) > 50) { dy > 0 ? this.goTo(this.currentIdx + 1) : this.goTo(this.currentIdx - 1); }
+    }, { passive: true });
+  }
+
+  /* Mouse wheel navigation (debounced) */
+  setupWheelNav() {
+    let lastWheel = 0;
+    document.addEventListener('wheel', (e) => {
+      const now = Date.now();
+      if (now - lastWheel < 800) return;
+      lastWheel = now;
+      e.deltaY > 0 ? this.goTo(this.currentIdx + 1) : this.goTo(this.currentIdx - 1);
+    }, { passive: true });
+  }
+
+  /* Scroll progress bar update */
+  setupScrollProgress() {
+    window.addEventListener('scroll', () => {
+      const scrollTop  = window.scrollY;
+      const docHeight  = document.documentElement.scrollHeight - window.innerHeight;
+      const pct        = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      this.progressBar.style.width = pct + '%';
+    }, { passive: true });
+  }
+
+  /* Navigate to slide index */
+  goTo(idx) {
+    const clamped = Math.max(0, Math.min(this.slides.length - 1, idx));
+    this.slides[clamped].scrollIntoView({ behavior: 'smooth' });
+    this.currentIdx = clamped;
+    this.updateDots(clamped);
+    this.updateProgress(clamped);
+  }
+
+  /* Update nav dot active state */
+  updateDots(idx) {
+    this.dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  }
+
+  /* Update progress bar based on slide index */
+  updateProgress(idx) {
+    const pct = this.slides.length > 1 ? (idx / (this.slides.length - 1)) * 100 : 0;
+    this.progressBar.style.width = pct + '%';
+  }
+}
+
+/* ===================================================
+   INLINE EDITOR
+   Three trigger methods: hotzone hover, button click, E key
+   =================================================== */
+class InlineEditor {
+  constructor() {
+    this.isActive   = false;
+    this.editToggle = document.getElementById('editToggle');
+    this.hotzone    = document.getElementById('editHotzone');
+    this.banner     = document.getElementById('editBanner');
+    this.hideTimeout = null;
+
+    this.setupHotzoneHover();
+    this.setupToggleClick();
+    this.setupKeyShortcut();
+    this.setupSave();
+  }
+
+  /* Hotzone hover with 400ms grace period (do NOT use CSS ~ sibling) */
+  setupHotzoneHover() {
+    this.hotzone.addEventListener('mouseenter', () => {
+      clearTimeout(this.hideTimeout);
+      this.editToggle.classList.add('show');
+    });
+    this.hotzone.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => {
+        if (!this.isActive) this.editToggle.classList.remove('show');
+      }, 400);
+    });
+    this.editToggle.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+    this.editToggle.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => {
+        if (!this.isActive) this.editToggle.classList.remove('show');
+      }, 400);
+    });
+    this.hotzone.addEventListener('click', () => this.toggleEditMode());
+  }
+
+  setupToggleClick() {
+    this.editToggle.addEventListener('click', () => this.toggleEditMode());
+  }
+
+  /* E key shortcut (skip when focused on editable element) */
+  setupKeyShortcut() {
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) {
+        this.toggleEditMode();
+      }
+    });
+  }
+
+  /* Ctrl+S / Cmd+S to save */
+  setupSave() {
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        if (this.isActive) this.exportFile();
+      }
+    });
+  }
+
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+
+    if (this.isActive) {
+      document.body.classList.add('edit-active');
+      this.editToggle.classList.add('active', 'show');
+      this.editToggle.textContent = '✓';
+      this.banner.classList.add('active');
+      /* Make all text elements editable */
+      document.querySelectorAll(
+        '.main-title, .section-title, .closing-title, .definition-quote, .definition-body, ' +
+        '.body-text, .title-sub, .eyebrow, .pain-text, .step-item, .stat-label, ' +
+        '.stat-value, .flow-title, .flow-desc, .tool-name, .tool-desc, .closing-body, ' +
+        '.tool-tag, .meta-tag, .pill, .code-line'
+      ).forEach(el => el.setAttribute('contenteditable', 'true'));
+    } else {
+      document.body.classList.remove('edit-active');
+      this.editToggle.classList.remove('active');
+      this.editToggle.textContent = '✏️';
+      this.banner.classList.remove('active');
+      document.querySelectorAll('[contenteditable]')
+        .forEach(el => el.removeAttribute('contenteditable'));
+    }
+  }
+
+  /* Export clean HTML — strips all edit state before capture */
+  exportFile() {
+    /* 1. Remove edit state from DOM */
+    const editableEls = Array.from(document.querySelectorAll('[contenteditable]'));
+    editableEls.forEach(el => el.removeAttribute('contenteditable'));
+    document.body.classList.remove('edit-active');
+    this.editToggle.classList.remove('active', 'show');
+    this.banner.classList.remove('active', 'show');
+
+    /* 2. Capture clean HTML */
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    /* 3. Restore edit state so user can keep editing */
+    document.body.classList.add('edit-active');
+    editableEls.forEach(el => el.setAttribute('contenteditable', 'true'));
+    this.editToggle.classList.add('active');
+    this.banner.classList.add('active');
+
+    /* 4. Trigger download */
+    const blob = new Blob([html], { type: 'text/html' });
+    const a    = document.createElement('a');
+    a.href     = URL.createObjectURL(blob);
+    a.download = 'ai-sales-slides.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+}
+
+/* ===================================================
+   INIT
+   =================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  new SlidePresentation();
+  new InlineEditor();
+});
+</script>
+</body>
+</html>
